@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather API Project</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    <div class="container flex justify-center items-center h-screen w-screen" style="background-image: url('images/sunset-mountains.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #e0f6ff;">
+        <div class="card max-w-sm md:max-w-md lg:max-w-lg h-auto min-h-96 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-3xl p-5 mx-4">
+            <div class="search flex justify-center items-center">
+                <input type="text" class="searchbar rounded-3xl p-2 mr-3 w-full max-w-xs outline-none" id="city-input"
+                    placeholder="Enter City name" value="Delhi" spellcheck="false">
+                <button><i
+                        class="fa-solid fa-magnifying-glass bg-white rounded-full px-5 py-3 flex justify-center items-center"
+                        type="submit"></i></button>
+            </div>
+            <div class=" flex justify-center items-center">
+                <img src="images/sun.png" class=" h-[70px] w-[70px] flex justify-center items-center my-5"
+                    alt="weather-img" id="weatherImg">
+            </div>
+            <div class="temp-state">
+                <div class="temp flex justify-center items-center text-2xl sm:text-3xl md:text-4xl font-bold text-white">
+                    <span class="temp-text">22</span> <sup>o</sup> c
+                </div>
+                <div class="state flex justify-center items-center text-2xl sm:text-3xl md:text-4xl font-bold text-white">
+                    Delhi
+                </div>
+            </div>
+            <div class="weather-detail flex flex-col sm:flex-row justify-between items-center my-10 gap-4">
+                <div class="humidity flex flex-col justify-center items-center">
+                    <div class="detail flex justify-center items-center gap-2">
+                        <div class="icon">
+                            <img src="images/humidity.png" class="h-[35px] w-[35px]" alt="humidity-icon">
+                        </div>
+                        <div class="percentage text-lg sm:text-xl md:text-2xl font-bold text-white">
+                            <span class="humidity-percentage"> 56</span> %
+                        </div>
+                    </div>
+                    <div class="humidity-text text-lg sm:text-xl md:text-xl font-bold text-white flex justify-center items-center">
+                        Humidity
+                    </div>
+                </div>
+                <div class="wind flex flex-col justify-center items-center">
+                    <div class="detail flex justify-center items-center gap-2">
+                        <div class="icon">
+                            <img src="images/wind.png" class="h-[35px] w-[35px]" alt="wind-icon">
+                        </div>
+                        <div class="percentage text-lg sm:text-xl md:text-2xl font-bold text-white">
+                            <span class="wind-speed"> 5.66</span> Km/h
+                        </div>
+                    </div>
+                    <div class="Windspeed text-lg sm:text-xl md:text-xl font-bold text-white flex justify-center items-center">
+                        WindSpeed
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    const apiKey = "94f06feced79890989c43224b96053a8";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric";
+
+    const searchBox = document.querySelector(".search input");
+    const searchBtn = document.querySelector(".search button");
+
+
+
+    async function checkWeather(city) {
+
+        const response = await fetch(apiUrl + `&q=${city}` + `&appid=${apiKey}`);
+        var data = await response.json();
+        console.log(data);
+
+
+        if(data.cod == "404"){
+            alert("Invalid City Name");
+            city = "";
+            return;
+        }
+
+
+        document.querySelector(".temp-text").innerHTML = Math.round(data.main.temp);
+        document.querySelector(".state").innerHTML = data.name;
+        document.querySelector(".humidity-percentage").innerHTML = data.main.humidity;
+        document.querySelector(".wind-speed").innerHTML = data.wind.speed;
+        const weatherState = data.weather[0].main;
+        const weatherIcon = document.querySelector("#weatherImg");
+        if (weatherState == "Clouds") {
+            weatherIcon.src = "images/cloudy.png";
+        }
+        else if (weatherState == "Clear") {
+            weatherIcon.src = "images/sun.png";
+        }
+        else if (weatherState == "Rain") {
+            weatherIcon.src = "images/rain-day.png";
+        }
+        else if (weatherState == "Drizzle") {
+            weatherIcon.src = "images/rainy-sunny.png";
+        }
+        else if (weatherState == "Thunderstorm") {
+            weatherIcon.src = "images/storm.pngt.png";
+        }
+        else if (weatherState == "Snow") {
+            weatherIcon.src = "images/snow.png";
+        }
+        else {
+            weatherIcon.src = "images/weather.png";
+        }
+
+
+    }
+    searchBtn.addEventListener("click", () => {
+        checkWeather(searchBox.value);
+    });
+
+window.onload = function () {
+  checkWeather("Delhi");// automatically loads Delhi
+};
+
+
+</script>
+
+</html>
